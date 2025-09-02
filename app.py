@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 import psycopg2
 import os
+import whisper
 
 app = Flask(__name__)
 app.secret_key = "supersecretkey"  # change in production
@@ -22,13 +23,11 @@ def get_db_connection():
     )
     return conn
 
-
 # ---------------- USER MODEL ----------------
 class User(UserMixin):
     def __init__(self, id, username):
         self.id = id
         self.username = username
-
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -42,9 +41,10 @@ def load_user(user_id):
         return User(id=user[0], username=user[1])
     return None
 
+# ---------------- LOAD WHISPER ONCE ----------------
+model = whisper.load_model("base")
 
 # ---------------- ROUTES ----------------
-
 @app.route("/", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -66,7 +66,6 @@ def login():
             return "Invalid credentials. Try again."
 
     return render_template("login.html")
-
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -92,7 +91,6 @@ def register():
 
     return render_template("register.html")
 
-
 @app.route("/consent", methods=["GET", "POST"])
 @login_required
 def consent():
@@ -106,7 +104,6 @@ def consent():
 
     return render_template("consent.html")
 
-
 @app.route("/input", methods=["GET", "POST"])
 @login_required
 def input_page():
@@ -114,12 +111,36 @@ def input_page():
         return redirect(url_for("consent"))
 
     transcription = None
-    if request.method == "POST":
-        if "text_input" in request.form:
-            transcription = request.form["text_input"]
-            # here later we will push into vectorDB
+    user_text = None
 
-    return render_template("input.html", transcription=transcription)
+    if request.method == "POST":
+        # ---- TEXT INPUT ----
+        user_text = request.form.get("text_input", "").strip()
+        if user_text == "":
+            user_text = None
+
+        # ---- AUDIO INPUT ----
+        audio_file = request.files.get("voice_input")
+        if audio_file and audio_file.filename != "":
+            # Ensure upload directory
+            upload_dir = os.path.join("uploads")
+            os.makedirs(upload_dir, exist_ok=True)
+
+            # Save uploaded file
+            full_path = os.path.join(upload_dir, audio_file.filename)
+            audio_file.save(full_path)
+
+            # Check file size > 0
+            if os.path.getsize(full_path) > 0:
+                try:
+                    result = model.transcribe(full_path)
+                    transcription = result["text"]
+                except Exception as e:
+                    transcription = f"Error during transcription: {e}"
+            else:
+                transcription = "Uploaded audio file is empty."
+
+    return render_template("input.html", transcription=transcription, user_text=user_text)
 
 
 @app.route("/logout")
@@ -127,7 +148,6 @@ def input_page():
 def logout():
     logout_user()
     return redirect(url_for("login"))
-
 
 if __name__ == "__main__":
     app.run(debug=True)

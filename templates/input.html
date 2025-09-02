@@ -1,24 +1,33 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Input - Memory Agent</title>
+    <meta charset="UTF-8">
+    <title>Memory Input</title>
 </head>
 <body>
-  <h2>Share your memory fragment</h2>
+    <h2>Share Your Memory</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <!-- textarea for typing text -->
+        <label for="text_input">Text Memory:</label><br>
+        <textarea name="text_input" rows="4" cols="50"></textarea><br><br>
 
-  <form method="POST" enctype="multipart/form-data">
-    <label>Text Memory:</label><br>
-    <textarea name="text_input" rows="4" cols="40"></textarea><br><br>
+        <!-- file input for voice memory -->
+        <label for="voice_input">Voice Memory (Upload .wav/.mp3):</label><br>
+        <input type="file" name="voice_input" accept=".wav,.mp3"><br><br>
 
-    <label>Upload Voice Memory (WAV):</label><br>
-    <input type="file" name="voice_input" accept="audio/wav"><br><br>
+        <button type="submit">Submit</button>
+    </form>
 
-    <button type="submit">Submit</button>
-  </form>
+    <!-- this block only shows if user_text exists -->
+    {% if user_text %}
+        <h3>📖 Your Typed Memory:</h3>
+        <p>{{ user_text }}</p>
+    {% endif %}
 
-  {% if transcription %}
-  <h3>Processed Memory:</h3>
-  <p>{{ transcription }}</p>
-  {% endif %}
+    <!-- this block only shows if transcription exists -->
+    {% if transcription %}
+        <h3>🎤 Transcribed from Audio:</h3>
+        <p>{{ transcription }}</p>
+    {% endif %}
 </body>
 </html>
