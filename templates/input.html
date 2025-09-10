@@ -1,33 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Memory Input</title>
+  <meta charset="UTF-8">
+  <title>Memory Input - MindThreads</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/memory_input.css">
 </head>
 <body>
-    <h2>Share Your Memory</h2>
-    <form method="POST" enctype="multipart/form-data">
-        <!-- textarea for typing text -->
-        <label for="text_input">Text Memory:</label><br>
-        <textarea name="text_input" rows="4" cols="50"></textarea><br><br>
+  <!-- App Title -->
+  <div class="app-title">
+    <h1>MindThreads</h1>
+    <p>Weaving Memories into Healing and Well-being</p>
+  </div>
 
-        <!-- file input for voice memory -->
-        <label for="voice_input">Voice Memory (Upload .wav/.mp3):</label><br>
-        <input type="file" name="voice_input" accept=".wav,.mp3"><br><br>
+  <!-- Memory Input Container -->
+  <div class="container">
+    <h2>✨ Share Your Memory</h2>
 
-        <button type="submit">Submit</button>
+    <form method="POST" enctype="multipart/form-data" class="auth-form">
+      <!-- Text Memory -->
+      <div class="form-group">
+        <label for="text_input">Text Memory</label>
+        <textarea id="text_input" name="text_input" rows="4" placeholder="Write down your thoughts, experiences, or stories..."></textarea>
+      </div>
+
+      <!-- Voice Memory -->
+      <div class="form-group">
+        <label for="voice_input">Voice Memory (Upload .wav/.mp3)</label>
+        <input type="file" id="voice_input" name="voice_input" accept=".wav,.mp3">
+      </div>
+
+      <!-- Submit -->
+      <div class="form-group">
+        <button type="submit">Submit Memory</button>
+      </div>
     </form>
 
-    <!-- this block only shows if user_text exists -->
+    <!-- Display typed text -->
     {% if user_text %}
-        <h3>📖 Your Typed Memory:</h3>
-        <p>{{ user_text }}</p>
+    <div class="result">
+      <h3>📖 Your Typed Memory:</h3>
+      <p>{{ user_text }}</p>
+    </div>
     {% endif %}
 
-    <!-- this block only shows if transcription exists -->
+    <!-- Display audio transcription -->
     {% if transcription %}
-        <h3>🎤 Transcribed from Audio:</h3>
-        <p>{{ transcription }}</p>
+    <div class="result">
+      <h3>🎤 Transcribed from Audio:</h3>
+      <p>{{ transcription }}</p>
+    </div>
     {% endif %}
+  </div>
 </body>
 </html>

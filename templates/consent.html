@@ -1,14 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Consent - Memory Agent</title>
+  <meta charset="UTF-8">
+  <title>Consent - MindThreads</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/consent.css">
 </head>
 <body>
-  <h2>Consent Form</h2>
-  <p>Do you consent to share your memory fragments securely with this system?</p>
-  <form method="POST">
-    <button type="submit" name="consent" value="yes">Yes, I consent</button>
-    <button type="submit" name="consent" value="no">No</button>
-  </form>
+  <!-- App Title -->
+  <div class="app-title">
+    <h1>MindThreads</h1>
+    <p>Weaving Memories into Healing and Well-being</p>
+  </div>
+
+  <!-- Consent Box -->
+  <div class="container">
+    <h2>Consent Form</h2>
+    <p class="consent-text">
+      Do you consent to share your memory fragments securely with this system?
+    </p>
+    <form method="POST" class="consent-form">
+      <button type="submit" name="consent" value="yes" class="btn btn-yes">Yes, I consent</button>
+      <button type="submit" name="consent" value="no" class="btn btn-no">No</button>
+    </form>
+  </div>
 </body>
 </html>

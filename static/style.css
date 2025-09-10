@@ -1,0 +1,152 @@
+/* style.css */
+
+/* Global Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Body Styling */
+body {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0, #f8fafc);
+  display: flex;
+  flex-direction: column; /* stack title + form vertically */
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: #1e293b;
+  text-align: center;
+}
+
+/* App Title above form */
+.app-title {
+  margin-bottom: 2rem;
+  animation: fadeIn 1s ease-in-out;
+}
+
+.app-title h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #0a192f; /* Dark Navy */
+  margin-bottom: 0.4rem;
+}
+
+.app-title p {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #475569; /* Softer gray-blue */
+}
+
+/* Container Card */
+.container {
+  background: #ffffff;
+  padding: 2.5rem 3rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 400px;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+/* Section Heading (Login/Register) */
+.container h2 {
+  text-align: center;
+  font-size: 1.6rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  color: #1e3a8a; /* Navy Blue */
+}
+
+/* Form */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+/* Labels */
+.auth-form label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #334155;
+}
+
+/* Inputs & Select */
+.auth-form input,
+.auth-form select {
+  padding: 0.9rem;
+  border-radius: 0.6rem;
+  border: 1.5px solid #cbd5e1;
+  font-size: 1rem;
+  transition: 0.3s ease;
+  outline: none;
+  width: 100%;
+}
+
+.auth-form select {
+  background: #ffffff;
+  color: #1e293b;
+}
+
+.auth-form input::placeholder {
+  color: #94a3b8;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+  border-color: #1e3a8a;
+  box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.15);
+}
+
+/* Button */
+.auth-form button {
+  background: #1e3a8a;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.9rem;
+  border: none;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.auth-form button:hover {
+  background: #1e3a8a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(30, 58, 138, 0.35);
+}
+
+/* Footer */
+.form-footer {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.form-footer a {
+  color: #1e3a8a;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.form-footer a:hover {
+  text-decoration: underline;
+  color: #0a192f;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

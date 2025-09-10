@@ -1,6 +1,35 @@
-<form method="POST">
-  <input type="email" name="email" placeholder="Email" required><br>
-  <input type="password" name="password" placeholder="Password" required><br>
-  <button type="submit">Login</button>
-</form>
-<a href="{{ url_for('register') }}">Register</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MindThreads - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <!-- Title OUTSIDE the login box -->
+  <div class="app-title">
+    <h1>MindThreads</h1>
+    <p>Weaving Memories into Healing and Well-being</p>
+  </div>
+
+  <!-- Login Container -->
+  <div class="container">
+    <h2>🔐 Login</h2>
+    <form method="POST" class="auth-form">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+      <button type="submit">Login</button>
+    </form>
+
+    <p class="form-footer">
+      Don’t have an account?
+      <a href="{{ url_for('register') }}">Register here</a>
+    </p>
+  </div>
+</body>
+</html>

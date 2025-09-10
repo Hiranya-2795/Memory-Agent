@@ -1,11 +1,24 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 import psycopg2
+from dotenv import load_dotenv
 import os
-import whisper
+import faster_whisper
+from sentence_transformers import SentenceTransformer
+import json
 
+# ---------------- LOAD ENV ----------------
+load_dotenv()
+
+USER = os.getenv("USER")
+PASSWORD = os.getenv("PASSWORD")
+HOST = os.getenv("HOST")
+PORT = os.getenv("PORT")
+DBNAME = os.getenv("DBNAME")
+
+# ---------------- FLASK SETUP ----------------
 app = Flask(__name__)
-app.secret_key = "supersecretkey"  # change in production
+app.secret_key = "supersecretkey"
 
 # ---------------- LOGIN SETUP ----------------
 login_manager = LoginManager()
@@ -15,11 +28,11 @@ login_manager.login_view = "login"
 # ---------------- DATABASE CONNECTION ----------------
 def get_db_connection():
     conn = psycopg2.connect(
-        dbname="memory_agent_db",
-        user="postgres",          # replace with your pg username
-        password="password",      # replace with your pg password
-        host="localhost",
-        port="5432"
+        user=USER,
+        password=PASSWORD,
+        host=HOST,
+        port=PORT,
+        dbname=DBNAME
     )
     return conn
 
@@ -33,7 +46,7 @@ class User(UserMixin):
 def load_user(user_id):
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT id, name FROM auth.users WHERE id = %s", (int(user_id),))
+    cur.execute("SELECT id, name FROM users WHERE id = %s", (int(user_id),))
     user = cur.fetchone()
     cur.close()
     conn.close()
@@ -41,8 +54,13 @@ def load_user(user_id):
         return User(id=user[0], username=user[1])
     return None
 
-# ---------------- LOAD WHISPER ONCE ----------------
-model = whisper.load_model("base")
+# ---------------- LOAD MODELS ----------------
+whisper_model = faster_whisper.WhisperModel("base")
+embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+
+# ---------------- HELPER ----------------
+def chunk_text(text, max_length=500):
+    return [text[i:i+max_length] for i in range(0, len(text), max_length)]
 
 # ---------------- ROUTES ----------------
 @app.route("/", methods=["GET", "POST"])
@@ -53,12 +71,12 @@ def login():
 
         conn = get_db_connection()
         cur = conn.cursor()
-        cur.execute("SELECT id, name, password FROM auth.users WHERE email = %s", (email,))
+        cur.execute("SELECT id, name, password FROM users WHERE email = %s", (email,))
         user = cur.fetchone()
         cur.close()
         conn.close()
 
-        if user and user[2] == password:  # ⚠️ later we’ll hash passwords
+        if user and user[2] == password:
             user_obj = User(id=user[0], username=user[1])
             login_user(user_obj)
             return redirect(url_for("consent"))
@@ -79,7 +97,7 @@ def register():
         conn = get_db_connection()
         cur = conn.cursor()
         cur.execute("""
-            INSERT INTO auth.users (name, age, gender, email, password)
+            INSERT INTO users (name, age, gender, email, password)
             VALUES (%s, %s, %s, %s, %s)
             RETURNING id
         """, (name, age, gender, email, password))
@@ -114,34 +132,53 @@ def input_page():
     user_text = None
 
     if request.method == "POST":
-        # ---- TEXT INPUT ----
-        user_text = request.form.get("text_input", "").strip()
-        if user_text == "":
-            user_text = None
+        conn = get_db_connection()
+        cur = conn.cursor()
 
-        # ---- AUDIO INPUT ----
+        def save_memory_and_embeddings(memory_text):
+            cur.execute(
+                "INSERT INTO memories (user_id, memory_text) VALUES (%s, %s) RETURNING id",
+                (current_user.id, memory_text)
+            )
+            memory_id = cur.fetchone()[0]
+            conn.commit()
+
+            chunks = chunk_text(memory_text)
+            embeddings = embedding_model.encode(chunks)
+
+            for emb in embeddings:
+                cur.execute(
+                    "INSERT INTO memory_embeddings (memory_id, embedding, model) VALUES (%s, %s, %s)",
+                    (memory_id, json.dumps(emb.tolist()), "all-MiniLM-L6-v2")
+                )
+            conn.commit()
+
+        user_text = request.form.get("text_input", "").strip()
+        if user_text:
+            save_memory_and_embeddings(user_text)
+
         audio_file = request.files.get("voice_input")
         if audio_file and audio_file.filename != "":
-            # Ensure upload directory
             upload_dir = os.path.join("uploads")
             os.makedirs(upload_dir, exist_ok=True)
 
-            # Save uploaded file
             full_path = os.path.join(upload_dir, audio_file.filename)
             audio_file.save(full_path)
 
-            # Check file size > 0
             if os.path.getsize(full_path) > 0:
                 try:
-                    result = model.transcribe(full_path)
-                    transcription = result["text"]
+                    segments, info = whisper_model.transcribe(full_path)
+                    transcription = " ".join([seg.text for seg in segments])
+                    save_memory_and_embeddings(transcription)
                 except Exception as e:
                     transcription = f"Error during transcription: {e}"
             else:
                 transcription = "Uploaded audio file is empty."
 
-    return render_template("input.html", transcription=transcription, user_text=user_text)
+        cur.close()
+        conn.close()
 
+    return render_template("input.html", transcription=transcription, user_text=user_text)
 
 @app.route("/logout")
 @login_required
